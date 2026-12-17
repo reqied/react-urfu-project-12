@@ -1,7 +1,16 @@
 import { useForm } from '@mantine/form';
-import {Container, Title, Stack, TextInput, PasswordInput, Button} from '@mantine/core'
+import {Container, Title, Stack, TextInput, PasswordInput, Button, Alert} from '@mantine/core'
+import useAuthStore from "../store/auth.js";
+import { useState } from 'react'
+import {loginUser} from "../api/auth.js";
+import { useNavigate } from 'react-router-dom'
+
 
 const LoginPage = () => {
+    const navigate = useNavigate();
+    const logIn = useAuthStore((state) => state.logIn);
+    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(false);
     const form = useForm({
         mode: 'uncontrolled',
         initialValues: {
@@ -9,7 +18,19 @@ const LoginPage = () => {
             password: '',
         },
     });
-    const handleSubmit = () => {}
+    const handleSubmit = async (v) => {
+        setError(null);
+        setLoading(true);
+        try {
+            const data = await loginUser(v);
+            logIn(data);
+            navigate('/', {replace: true});
+        } catch (error) {
+            setError(error.message);
+        } finally {
+            setLoading(false)
+        }
+    }
 
     return (
         <Container size='xs'>
@@ -18,6 +39,9 @@ const LoginPage = () => {
             </Title>
             <form onSubmit={form.onSubmit(handleSubmit)}>
                 <Stack>
+                    {error && (
+                        <Alert color="red">{error}</Alert>
+                    )}
                     <TextInput
                         label="Ваш ник"
                         name="username"
@@ -34,7 +58,7 @@ const LoginPage = () => {
                         key={form.key('password')}
                         {...form.getInputProps('password')}
                     />
-                    <Button type="submit">Войти</Button>
+                    <Button type="submit" loading={loading}>Войти</Button>
                 </Stack>
             </form>
         </Container>
