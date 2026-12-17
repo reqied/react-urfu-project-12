@@ -1,9 +1,10 @@
 import { useForm } from '@mantine/form';
-import {Container, Title, Stack, TextInput, PasswordInput, Button, Alert} from '@mantine/core'
+import {Container, Title, Stack, TextInput, PasswordInput, Button, Alert, Anchor} from '@mantine/core'
 import useAuthStore from "../store/auth.js";
 import { useState } from 'react'
 import {loginUser} from "../api/auth.js";
 import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom';
 
 
 const LoginPage = () => {
@@ -59,6 +60,12 @@ const LoginPage = () => {
                         {...form.getInputProps('password')}
                     />
                     <Button type="submit" loading={loading}>Войти</Button>
+                    <Text ta="center">
+                        Нет аккаунта?{' '}
+                        <Anchor component={Link} to="/signup">
+                            Регистрация
+                        </Anchor>
+                    </Text>
                 </Stack>
             </form>
         </Container>
