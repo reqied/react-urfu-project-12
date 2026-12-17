@@ -5,15 +5,34 @@ import { Flex, Stack, Title, Alert, Loader } from '@mantine/core';
 import useAuthStore from '../store/auth.js';
 import useChatStore from '../store/chat.ts';
 import { getChannels, getMessages } from '../api/request.js';
+import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 import Channels from '../components/Channels.jsx';
 import Messages from '../components/Messages.jsx';
 import MessageForm from '../components/MessageForm.jsx';
 
-const ChatPage = () => {
+const ChatPage = ({socket}) => {
+    const queryClient = useQueryClient();
     const token = useAuthStore((state) => state.token);
     const currentChannelId = useChatStore((state) => state.currentChannelId);
+    useEffect(() => {
+        const handleNewMessage = (message) => {
+            queryClient.setQueryData(['messages'], (oldMessages = []) => {
+                if (oldMessages.some(({ id }) => id === message.id)) {
+                    return oldMessages;
+                }
 
+                return [...oldMessages, message];
+            });
+        };
+
+        socket.on('newMessage', handleNewMessage);
+
+        return () => {
+            socket.off('newMessage', handleNewMessage);
+        };
+    }, [socket, queryClient]);
     const {
         data: channels = [],
         isLoading: isChannelsLoading,
@@ -63,7 +82,7 @@ const ChatPage = () => {
             <Stack flex={1} p="md" miw={0}>
                 <Title order={4}># {currentChannel?.name}</Title>
                 <Messages messages={messagesFiltered} />
-                <MessageForm />
+                <MessageForm channelId={currentChannel?.id}/>
             </Stack>
         </Flex>
     );

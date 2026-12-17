@@ -1,15 +1,52 @@
-import { Group, TextInput, Button } from '@mantine/core';
+import {Group, TextInput, Button, Alert} from '@mantine/core';
+import useAuthStore from "../store/auth.js";
+import {useForm} from "@mantine/form";
+import { useMutation } from '@tanstack/react-query'
+import { sendMessage } from '../api/request.js'
 
-const MessageForm = () => {
+const MessageForm = ({channelId}) => {
+    const token = useAuthStore((state) => state.token);
+    const username = useAuthStore((state) => state.username);
+    const form = useForm({
+        initialValues: {
+            body: '',
+        },
+    });
+    const mutation = useMutation({
+        mutationFn: (message) => sendMessage(token, message),
+        onSuccess: () => {
+            form.reset();
+        },
+    });
+    const handleSubmit = (values) => {
+        const body = values.body.trim();
+
+        if (!body || mutation.isPending || !channelId) return;
+
+        const message = {
+            body,
+            channelId,
+            username,
+        };
+        mutation.mutate(message);
+    };
+
     return (
-        <form onSubmit={(event) => event.preventDefault()}>
+        <form onSubmit={form.onSubmit(handleSubmit)}>
+            {mutation.isError && (
+                <Alert color="red">
+                    Не удалось отправить сообщение. Попробуйте ещё раз.
+                </Alert>
+            )}
             <Group>
                 <TextInput
                     flex={1}
                     aria-label="Новое сообщение"
                     placeholder="Введите сообщение..."
+                    disabled={mutation.isPending}
+                    {...form.getInputProps('body')}
                 />
-                <Button type="submit">Отправить</Button>
+                <Button type="submit" loading={mutation.isPending}>Отправить</Button>
             </Group>
         </form>
     );
