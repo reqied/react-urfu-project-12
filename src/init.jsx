@@ -11,11 +11,13 @@ import {
 import useAuthStore from './store/auth.js';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
+import useChatStore from './store/chat.ts';
 
 import App from './App.jsx';
 import ru from './locales/ru.js';
 
 export default async function init(socket) {
+  useChatStore.setState(useChatStore.getInitialState());
   const i18n = createInstance();
 
   await i18n.use(initReactI18next).init({

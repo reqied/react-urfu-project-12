@@ -14,7 +14,9 @@ export default function Messages({ messages }) {
   return (
     <div ref={list} className="chat-history" role="log" aria-label={t('chat.messages')}>
       {messages.map(({ id, username, body }) => (
-        <Text key={id}><b>{username}</b>: {cleanText(body)}</Text>
+          <Text key={id}>
+            <b>{username}</b>: <span>{cleanText(body)}</span>
+          </Text>
       ))}
     </div>
   );

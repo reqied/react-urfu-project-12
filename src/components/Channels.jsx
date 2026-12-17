@@ -14,9 +14,13 @@ export default function Channels({ channels, currentChannelId }) {
     <Stack className="channel-panel" gap="xs">
       <Group justify="space-between" wrap="nowrap" gap={4}>
         <Title order={4}>{t('channels.list')}</Title>
-        <ActionIcon aria-label={t('channels.add')} variant="light" onClick={() => open({ mode: 'add' })}>
-          +
-        </ActionIcon>
+          <ActionIcon
+              title={t('channels.add')}
+              variant="light"
+              onClick={() => open({ mode: 'add' })}
+          >
+              +
+          </ActionIcon>
       </Group>
       <nav className="channel-list" aria-label={t('channels.list')}>
         {channels.map(({ id, name, removable }) => (
