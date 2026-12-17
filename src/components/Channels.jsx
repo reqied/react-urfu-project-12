@@ -27,8 +27,9 @@ export default function Channels({ channels, currentChannelId }) {
           <Group key={id} wrap="nowrap" gap={2}>
             <Button variant={id === currentChannelId ? 'light' : 'subtle'}
               aria-pressed={id === currentChannelId} justify="flex-start" px="xs" flex={1} miw={0}
-              onClick={() => select(id)}>
-              <span className="channel-name" title={name}># {name}</span>
+              onClick={() => select(id)} aria-label={t('channels.caption', { name })}>
+              <span className="channel-name channel-prefix" title={name}>{name}</span>
+
             </Button>
             {removable && (
               <Menu position="bottom-end" withinPortal>
