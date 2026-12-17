@@ -54,5 +54,15 @@ export default {
     "name": "Имя канала",
     "caption": "# {{name}}",
     "confirm": "Удалить канал «{{name}}» и все его сообщения?"
-  }
+  },
+  notifications: {
+    channelCreated: 'Канал создан',
+    channelRenamed: 'Канал переименован',
+    channelRemoved: 'Канал удалён',
+    networkError: 'Ошибка соединения',
+    networkRestored: 'Соединение восстановлено',
+    loadingError: 'Не удалось загрузить данные',
+    channelError: 'Не удалось выполнить операцию с каналом',
+    messageError: 'Не удалось отправить сообщение',
+  },
 };

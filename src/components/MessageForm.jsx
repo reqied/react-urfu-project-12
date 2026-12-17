@@ -4,6 +4,7 @@ import useAuthStore from "../store/auth.js";
 import {useForm} from "@mantine/form";
 import { useMutation } from '@tanstack/react-query'
 import { sendMessage } from '../api/request.js'
+import { notifications } from '@mantine/notifications';
 
 const MessageForm = ({channelId}) => {
   const { t } = useTranslation();
@@ -16,8 +17,18 @@ const MessageForm = ({channelId}) => {
     });
     const mutation = useMutation({
         mutationFn: (message) => sendMessage(token, message),
+        networkMode: 'always',
+        retry: false,
+
         onSuccess: () => {
             form.reset();
+        },
+
+        onError: () => {
+            notifications.show({
+                color: 'red',
+                message: t('notifications.messageError'),
+            });
         },
     });
     const handleSubmit = (values) => {
