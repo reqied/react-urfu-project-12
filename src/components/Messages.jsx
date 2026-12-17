@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 import { Text } from '@mantine/core';
+import { cleanText } from '../profaniti.js';
+
 
 export default function Messages({ messages }) {
   const { t } = useTranslation();
@@ -12,7 +14,7 @@ export default function Messages({ messages }) {
   return (
     <div ref={list} className="chat-history" role="log" aria-label={t('chat.messages')}>
       {messages.map(({ id, username, body }) => (
-        <Text key={id}><b>{username}</b>: {body}</Text>
+        <Text key={id}><b>{username}</b>: {cleanText(body)}</Text>
       ))}
     </div>
   );

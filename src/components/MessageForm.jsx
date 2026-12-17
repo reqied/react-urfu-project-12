@@ -5,6 +5,7 @@ import {useForm} from "@mantine/form";
 import { useMutation } from '@tanstack/react-query'
 import { sendMessage } from '../api/request.js'
 import { notifications } from '@mantine/notifications';
+import { cleanText } from '../profaniti.js';
 
 const MessageForm = ({channelId}) => {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ const MessageForm = ({channelId}) => {
         },
     });
     const handleSubmit = (values) => {
-        const body = values.body.trim();
+        const body = cleanText(values.body.trim());
 
         if (!body || mutation.isPending || !channelId) return;
 

@@ -7,6 +7,7 @@ import { saveChannel, forgetChannel } from '../hooks/useChatEvents.js';
 import useAuthStore from '../store/auth.js';
 import useChatStore from '../store/chat.ts';
 import { notifications } from '@mantine/notifications';
+import { cleanText } from '../profaniti.js';
 
 const successMessages = {
   add: 'notifications.channelCreated',
@@ -26,7 +27,7 @@ export default function ChannelModal({ mode, channel, channels }) {
     validate: {
       name: (value) => {
         if (deleting) return null;
-        const name = value.trim();
+        const name = cleanText(value.trim());
         const duplicate = channels.some((item) =>
           item.id !== channel?.id && item.name.toLowerCase() === name.toLowerCase());
         return hasLength({ min: 3, max: 20 }, t('validation.length'))(name) || (duplicate ? t('validation.unique') : null);
@@ -84,7 +85,7 @@ export default function ChannelModal({ mode, channel, channels }) {
 
   const pending = mutation.isPending;
   const submit = form.onSubmit(({ name }) => {
-    if (!pending) mutation.mutate(name.trim());
+    if (!pending) mutation.mutate(cleanText(name.trim()));
   });
 
   return (
