@@ -38,9 +38,9 @@ const MessageForm = ({channelId}) => {
                     Не удалось отправить сообщение. Попробуйте ещё раз.
                 </Alert>
             )}
-            <Group>
+            <Group wrap="nowrap" gap="xs">
                 <TextInput
-                    flex={1}
+                    flex={1} miw={0}
                     aria-label="Новое сообщение"
                     placeholder="Введите сообщение..."
                     disabled={mutation.isPending}

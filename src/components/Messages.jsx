@@ -1,15 +1,17 @@
-import { ScrollArea, Text } from '@mantine/core';
+import { useEffect, useRef } from 'react';
+import { Text } from '@mantine/core';
 
-const Messages = ({ messages }) => {
-    return (
-        <ScrollArea flex={1}>
-            {messages.map(({ id, username, body }) => (
-                <Text key={id}>
-                    <b>{username}</b>: {body}
-                </Text>
-            ))}
-        </ScrollArea>
-    );
-};
+export default function Messages({ messages }) {
+  const list = useRef(null);
+  useEffect(() => {
+    list.current.scrollTop = list.current.scrollHeight;
+  }, [messages.length]);
 
-export default Messages;
+  return (
+    <div ref={list} className="chat-history" role="log" aria-label="Сообщения">
+      {messages.map(({ id, username, body }) => (
+        <Text key={id}><b>{username}</b>: {body}</Text>
+      ))}
+    </div>
+  );
+}

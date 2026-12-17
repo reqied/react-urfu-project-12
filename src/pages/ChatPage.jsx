@@ -1,91 +1,51 @@
 import { useQuery } from '@tanstack/react-query';
 import { Navigate } from 'react-router-dom';
-import { Flex, Stack, Title, Alert, Loader } from '@mantine/core';
-
+import { Stack, Title, Alert, Loader } from '@mantine/core';
 import useAuthStore from '../store/auth.js';
 import useChatStore from '../store/chat.ts';
 import { getChannels, getMessages } from '../api/request.js';
-import { useEffect } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-
+import useChatEvents from '../hooks/useChatEvents.js';
 import Channels from '../components/Channels.jsx';
 import Messages from '../components/Messages.jsx';
 import MessageForm from '../components/MessageForm.jsx';
 
-const ChatPage = ({socket}) => {
-    const queryClient = useQueryClient();
-    const token = useAuthStore((state) => state.token);
-    const currentChannelId = useChatStore((state) => state.currentChannelId);
-    useEffect(() => {
-        const handleNewMessage = (message) => {
-            queryClient.setQueryData(['messages'], (oldMessages = []) => {
-                if (oldMessages.some(({ id }) => id === message.id)) {
-                    return oldMessages;
-                }
+export default function ChatPage({ socket }) {
+  const token = useAuthStore((state) => state.token);
+  const currentChannelId = useChatStore((state) => state.currentChannelId);
+  useChatEvents(socket, token);
 
-                return [...oldMessages, message];
-            });
-        };
+  const channelsQuery = useQuery({
+    queryKey: ['channels'],
+    queryFn: () => getChannels(token),
+    enabled: Boolean(token),
+  });
+  const messagesQuery = useQuery({
+    queryKey: ['messages'],
+    queryFn: () => getMessages(token),
+    enabled: Boolean(token),
+  });
 
-        socket.on('newMessage', handleNewMessage);
+  if (!token) return <Navigate to="/login" replace />;
+  if (channelsQuery.isLoading || messagesQuery.isLoading) return <Loader m="xl" />;
+  if (!channelsQuery.data || !messagesQuery.data) {
+    return <Alert color="red">Не удалось загрузить данные</Alert>;
+  }
 
-        return () => {
-            socket.off('newMessage', handleNewMessage);
-        };
-    }, [socket, queryClient]);
-    const {
-        data: channels = [],
-        isLoading: isChannelsLoading,
-        isError: isChannelsError,
-    } = useQuery({
-        queryKey: ['channels'],
-        queryFn: () => getChannels(token),
-        enabled: Boolean(token),
-    });
+  const channels = channelsQuery.data;
+  const current = channels.find(({ id }) => id === currentChannelId)
+    ?? channels.find(({ name }) => name === 'general') ?? channels[0];
+  const messages = messagesQuery.data.filter(({ channelId }) => channelId === current?.id);
 
-    const {
-        data: messages = [],
-        isLoading: isMessagesLoading,
-        isError: isMessagesError,
-    } = useQuery({
-        queryKey: ['messages'],
-        queryFn: () => getMessages(token),
-        enabled: Boolean(token),
-    });
-
-    if (!token) {
-        return <Navigate to="/login" replace />;
-    }
-
-    if (isChannelsError || isMessagesError) {
-        return <Alert color="red">Не удалось загрузить данные</Alert>;
-    }
-
-    if (isChannelsLoading || isMessagesLoading) {
-        return <Loader m="xl" />;
-    }
-
-    const currentChannel =
-        channels.find(({ id }) => id === currentChannelId) ?? channels[0];
-
-    const messagesFiltered = messages.filter(
-        ({ channelId }) => channelId === currentChannel?.id
-    );
-
-    return (
-        <Flex h="100dvh">
-            <Channels
-                channels={channels}
-                currentChannelId={currentChannel?.id}
-            />
-
-            <Stack flex={1} p="md" miw={0}>
-                <Title order={4}># {currentChannel?.name}</Title>
-                <Messages messages={messagesFiltered} />
-                <MessageForm channelId={currentChannel?.id}/>
-            </Stack>
-        </Flex>
-    );
-};
-
-export default ChatPage;
+  return (
+    <main className="chat-layout">
+      <Channels channels={channels} currentChannelId={current?.id} />
+      <Stack p="md" miw={0} mih={0}>
+        {current && <>
+          <Title order={4} className="channel-name"># {current.name}</Title>
+          <Messages key={current.id} messages={messages} />
+          <MessageForm channelId={current.id} />
+        </>}
+      </Stack>
+    </main>
+  );
+}
