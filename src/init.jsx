@@ -8,7 +8,7 @@ import {
   QueryClientProvider,
   QueryCache,
 } from '@tanstack/react-query';
-
+import useAuthStore from './store/auth.js';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 
@@ -24,7 +24,14 @@ export default async function init(socket) {
     fallbackLng: 'ru',
     interpolation: { escapeValue: false },
   });
+  const storage = useAuthStore.persist.getOptions().storage;
+  const savedAuth = await storage.getItem('auth');
 
+  if (savedAuth?.state?.token) {
+    await useAuthStore.persist.rehydrate();
+  } else {
+    useAuthStore.getState().logOut();
+  }
   const client = new QueryClient({
     queryCache: new QueryCache({
       onError: () => {
