@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { authErrorKey } from '../locales/authErrorKey.js';
 import { useForm, hasLength, matchesField, isNotEmpty } from '@mantine/form';
 import {
     Container,
@@ -17,6 +19,7 @@ import useAuthStore from '../store/auth.js';
 import { signupUser } from '../api/auth.js';
 
 const SignupPage = () => {
+  const { t } = useTranslation();
     const navigate = useNavigate();
     const logIn = useAuthStore((state) => state.logIn);
 
@@ -29,21 +32,21 @@ const SignupPage = () => {
         },
         validate: {
             username: (value) =>
-                isNotEmpty('Обязательное поле')(value.trim()) ||
+                isNotEmpty(t('validation.required'))(value.trim()) ||
                 hasLength(
                     { min: 3, max: 20 },
-                    'От 3 до 20 символов',
+                    t('validation.length'),
                 )(value.trim()),
 
             password: (value) =>
-                isNotEmpty('Обязательное поле')(value) ||
-                (value.length < 6 ? 'Не менее 6 символов' : null),
+                isNotEmpty(t('validation.required'))(value) ||
+                (value.length < 6 ? t('validation.password') : null),
 
             confirmPassword: (value, values) =>
-                isNotEmpty('Обязательное поле')(value) ||
+                isNotEmpty(t('validation.required'))(value) ||
                 matchesField(
                     'password',
-                    'Пароли должны совпадать',
+                    t('validation.match'),
                 )(value, values),
         },
     });
@@ -69,22 +72,19 @@ const SignupPage = () => {
     return (
         <Container size="xs" mt="xl">
             <Title order={1} mb="md">
-                Регистрация
+                {t('auth.signup')}
             </Title>
 
             <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
                 <Stack>
                     {mutation.isError && (
                         <Alert color="red">
-                            {mutation.error instanceof TypeError ||
-                            mutation.error.name === 'TimeoutError'
-                                ? 'Ошибка соединения с сервером'
-                                : mutation.error.message}
+                            {t(authErrorKey(mutation.error))}
                         </Alert>
                     )}
 
                     <TextInput
-                        label="Имя пользователя"
+                        label={t('auth.username')}
                         name="username"
                         autoComplete="username"
                         required
@@ -94,8 +94,8 @@ const SignupPage = () => {
                         {...form.getInputProps('username')}
                     />
 
-                    <PasswordInput
-                        label="Пароль"
+                    <PasswordInput visibilityToggleButtonProps={{ 'aria-label': t('auth.toggle') }}
+                        label={t('auth.password')}
                         name="password"
                         autoComplete="new-password"
                         required
@@ -104,8 +104,8 @@ const SignupPage = () => {
                         {...form.getInputProps('password')}
                     />
 
-                    <PasswordInput
-                        label="Подтвердите пароль"
+                    <PasswordInput visibilityToggleButtonProps={{ 'aria-label': t('auth.toggle') }}
+                        label={t('auth.confirm')}
                         name="confirmPassword"
                         autoComplete="new-password"
                         required
@@ -115,13 +115,13 @@ const SignupPage = () => {
                     />
 
                     <Button type="submit" loading={mutation.isPending}>
-                        Зарегистрироваться
+                        {t('auth.register')}
                     </Button>
 
                     <Text ta="center">
-                        Уже есть аккаунт?{' '}
+                        {t('auth.hasAccount')}{' '}
                         <Anchor component={Link} to="/login">
-                            Войти
+                            {t('auth.login')}
                         </Anchor>
                     </Text>
                 </Stack>

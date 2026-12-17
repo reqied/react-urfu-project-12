@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next';
+import { authErrorKey } from '../locales/authErrorKey.js';
 import { useForm } from '@mantine/form';
-import {Container, Title, Stack, TextInput, PasswordInput, Button, Alert, Anchor} from '@mantine/core'
+import {Container, Title, Stack, TextInput, PasswordInput, Button, Alert, Anchor, Text} from '@mantine/core'
 import useAuthStore from "../store/auth.js";
 import { useState } from 'react'
 import {loginUser} from "../api/auth.js";
@@ -8,6 +10,7 @@ import { Link } from 'react-router-dom';
 
 
 const LoginPage = () => {
+  const { t } = useTranslation();
     const navigate = useNavigate();
     const logIn = useAuthStore((state) => state.logIn);
     const [error, setError] = useState(null);
@@ -27,7 +30,7 @@ const LoginPage = () => {
             logIn(data);
             navigate('/', {replace: true});
         } catch (error) {
-            setError(error.message);
+            setError(authErrorKey(error));
         } finally {
             setLoading(false)
         }
@@ -36,34 +39,34 @@ const LoginPage = () => {
     return (
         <Container size='xs'>
             <Title order={1}>
-                Войти
+                {t('auth.login')}
             </Title>
             <form onSubmit={form.onSubmit(handleSubmit)}>
                 <Stack>
                     {error && (
-                        <Alert color="red">{error}</Alert>
+                        <Alert color="red">{t(error)}</Alert>
                     )}
                     <TextInput
-                        label="Ваш ник"
+                        label={t('auth.nick')}
                         name="username"
                         autoComplete="username"
                         required
                         key={form.key('username')}
                         {...form.getInputProps('username')}
                     />
-                    <PasswordInput
-                        label="Пароль"
+                    <PasswordInput visibilityToggleButtonProps={{ 'aria-label': t('auth.toggle') }}
+                        label={t('auth.password')}
                         name="password"
                         autoComplete="current-password"
                         required
                         key={form.key('password')}
                         {...form.getInputProps('password')}
                     />
-                    <Button type="submit" loading={loading}>Войти</Button>
+                    <Button type="submit" loading={loading}>{t('auth.login')}</Button>
                     <Text ta="center">
-                        Нет аккаунта?{' '}
+                        {t('auth.noAccount')}{' '}
                         <Anchor component={Link} to="/signup">
-                            Регистрация
+                            {t('auth.signup')}
                         </Anchor>
                     </Text>
                 </Stack>

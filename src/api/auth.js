@@ -8,16 +8,10 @@ const authRequest = async (path, values) => {
         signal: AbortSignal.timeout(10000),
     });
 
-    if (response.status === 401) {
-        throw new Error('Неверные имя пользователя или пароль');
-    }
-
-    if (response.status === 409) {
-        throw new Error('Такой пользователь уже существует');
-    }
-
     if (!response.ok) {
-        throw new Error('Не удалось выполнить запрос');
+        const error = new Error(`HTTP ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
 
     return response.json();

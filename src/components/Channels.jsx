@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import { ActionIcon, Button, Group, Menu, Stack, Title } from '@mantine/core';
 import useChatStore from '../store/chat.ts';
 import ChannelModal from './ChannelModal.jsx';
 
 export default function Channels({ channels, currentChannelId }) {
+  const { t } = useTranslation();
   const select = useChatStore((state) => state.setCurrentChannelId);
   const dialog = useChatStore((state) => state.dialog);
   const open = useChatStore((state) => state.openDialog);
@@ -11,12 +13,12 @@ export default function Channels({ channels, currentChannelId }) {
   return (
     <Stack className="channel-panel" gap="xs">
       <Group justify="space-between" wrap="nowrap" gap={4}>
-        <Title order={4}>Каналы</Title>
-        <ActionIcon aria-label="Добавить канал" variant="light" onClick={() => open({ mode: 'add' })}>
+        <Title order={4}>{t('channels.list')}</Title>
+        <ActionIcon aria-label={t('channels.add')} variant="light" onClick={() => open({ mode: 'add' })}>
           +
         </ActionIcon>
       </Group>
-      <nav className="channel-list" aria-label="Каналы">
+      <nav className="channel-list" aria-label={t('channels.list')}>
         {channels.map(({ id, name, removable }) => (
           <Group key={id} wrap="nowrap" gap={2}>
             <Button variant={id === currentChannelId ? 'light' : 'subtle'}
@@ -27,13 +29,13 @@ export default function Channels({ channels, currentChannelId }) {
             {removable && (
               <Menu position="bottom-end" withinPortal>
                 <Menu.Target>
-                  <ActionIcon variant="subtle" color="gray" aria-label="Управление каналом" title={name}>
+                  <ActionIcon variant="subtle" color="gray" aria-label={t('channels.manage')} title={name}>
                     ⋮
                   </ActionIcon>
                 </Menu.Target>
                 <Menu.Dropdown>
-                  <Menu.Item onClick={() => open({ mode: 'rename', id })}>Переименовать</Menu.Item>
-                  <Menu.Item color="red" onClick={() => open({ mode: 'remove', id })}>Удалить</Menu.Item>
+                  <Menu.Item onClick={() => open({ mode: 'rename', id })}>{t('channels.edit')}</Menu.Item>
+                  <Menu.Item color="red" onClick={() => open({ mode: 'remove', id })}>{t('channels.delete')}</Menu.Item>
                 </Menu.Dropdown>
               </Menu>
             )}

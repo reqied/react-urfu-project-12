@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {Group, TextInput, Button, Alert} from '@mantine/core';
 import useAuthStore from "../store/auth.js";
 import {useForm} from "@mantine/form";
@@ -5,6 +6,7 @@ import { useMutation } from '@tanstack/react-query'
 import { sendMessage } from '../api/request.js'
 
 const MessageForm = ({channelId}) => {
+  const { t } = useTranslation();
     const token = useAuthStore((state) => state.token);
     const username = useAuthStore((state) => state.username);
     const form = useForm({
@@ -35,18 +37,18 @@ const MessageForm = ({channelId}) => {
         <form onSubmit={form.onSubmit(handleSubmit)}>
             {mutation.isError && (
                 <Alert color="red">
-                    Не удалось отправить сообщение. Попробуйте ещё раз.
+                    {t('errors.send')}
                 </Alert>
             )}
             <Group wrap="nowrap" gap="xs">
                 <TextInput
                     flex={1} miw={0}
-                    aria-label="Новое сообщение"
-                    placeholder="Введите сообщение..."
+                    aria-label={t('chat.new')}
+                    placeholder={t('chat.placeholder')}
                     disabled={mutation.isPending}
                     {...form.getInputProps('body')}
                 />
-                <Button type="submit" loading={mutation.isPending}>Отправить</Button>
+                <Button type="submit" loading={mutation.isPending}>{t('common.send')}</Button>
             </Group>
         </form>
     );

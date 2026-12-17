@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Group, Button, Anchor, Paper } from '@mantine/core';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -6,6 +7,7 @@ import useAuthStore from '../store/auth.js';
 import useChatStore from '../store/chat.ts';
 
 const Header = () => {
+  const { t } = useTranslation();
     const token = useAuthStore((state) => state.token);
     const logOut = useAuthStore((state) => state.logOut);
 
@@ -37,12 +39,12 @@ const Header = () => {
                     c="inherit"
                     underline="never"
                 >
-                    Hexlet Chat
+                    {t('common.brand')}
                 </Anchor>
 
                 {token && (
                     <Button onClick={handleLogout}>
-                        Выйти
+                        {t('auth.logout')}
                     </Button>
                 )}
             </Group>
