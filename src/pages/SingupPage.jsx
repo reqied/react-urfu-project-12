@@ -90,6 +90,7 @@ const SignupPage = () => {
                         required
                         autoFocus
                         disabled={mutation.isPending}
+                        withAsterisk={false}
                         key={form.key('username')}
                         {...form.getInputProps('username')}
                     />
@@ -99,6 +100,7 @@ const SignupPage = () => {
                         name="password"
                         autoComplete="new-password"
                         required
+                        withAsterisk={false}
                         disabled={mutation.isPending}
                         key={form.key('password')}
                         {...form.getInputProps('password')}
@@ -110,6 +112,7 @@ const SignupPage = () => {
                         autoComplete="new-password"
                         required
                         disabled={mutation.isPending}
+                        withAsterisk={false}
                         key={form.key('confirmPassword')}
                         {...form.getInputProps('confirmPassword')}
                     />

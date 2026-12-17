@@ -51,6 +51,7 @@ const LoginPage = () => {
                         name="username"
                         autoComplete="username"
                         required
+                        withAsterisk={false}
                         key={form.key('username')}
                         {...form.getInputProps('username')}
                     />
@@ -58,6 +59,7 @@ const LoginPage = () => {
                         label={t('auth.password')}
                         name="password"
                         autoComplete="current-password"
+                        withAsterisk={false}
                         required
                         key={form.key('password')}
                         {...form.getInputProps('password')}
